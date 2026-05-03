@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PDF House - Premium PDF Tools</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        :root { 
+            --primary-red: #e74c3c; 
+            --bg-light: #f8f9fa; 
+           -text-dark: #2d3436;
+            --card-bg: #ffffff;
+        }
+        
+        body { 
+            background: #ffffff !important;
+            font-family: 'Segoe UI', sans-serif; 
+            text-align: center; 
+            margin: 0; 
+            padding-bottom: 90px; 
+            color: var(--text-dark); 
+        }
+
+        /* --- ANIMATED SPLASH SCREEN --- */
+        #splash {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        background: #e74c3c !important;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 10000;
+            transition: opacity 0.8s ease;
+        }
+        .splash-logo { 
+            width: 110px; height: 110px; 
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 30px; 
+            display: flex; align-items: center; 
+            justify-content: center; 
+            animation: pulseLogo 2s infinite ease-in-out; 
+            font-size: 50px;
+        }
+        .splash-title { 
+            margin-top: 20px; 
+            font-size: 28px; 
+            font-weight: 900; 
+             color: #2d3436 !important;
+            letter-spacing: 3px;
+            text-shadow: none !important;
+            animation: fadeInText 1.2s ease-out;
+        }
+        .splash-footer {
+            position: absolute;
+            bottom: 50px;
+            font-size: 11px;
+            font-weight: bold;
+          color: #2d3436 !important;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            animation: fadeInFooter 2s ease-in;
+        }
+
+        @keyframes pulseLogo {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        @keyframes fadeInText {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInFooter {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        header { padding: 30px 20px 5px; }
+        .logo-container { font-size: 50px; margin-bottom: 5px; color: var(--primary-red); }
+      h1 { color: #e74c3c !important; font-size: 30px; margin: 0; font-weight: 800; }
+     .tagline { color: #2d3436 !important; font-size: 13px; margin-top: 5px; font-weight: bold; }
+        
+        /* --- GRID & CARDS --- */
+        .grid { 
+    display: grid; 
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 15px; 
+    max-width: 350px; 
+    margin: 20px auto 30px; /* Changed from 15px to 60px */
+    padding: 0 15px; 
+}
+        
+        .card { 
+            background: var(--card-bg); 
+            padding: 12px 8px; 
+            border-radius: 15px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.03); 
+            border: 1px solid #eee; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 85px;
+            justify-content: center;
+        }
+        .card:hover { transform: translateY(-3px); border-color: var(--primary-red); }
+        .icon { font-size: 26px; display: block; margin-bottom: 5px; }
+        .name { font-weight: 700; font-size: 10px; text-transform: uppercase; color: #444; }
+/* Adding different colors to tool cards */
+.card:nth-child(1) { border-top: 5px solid #ff7675; } 
+.card:nth-child(2) { border-top: 5px solid #74b9ff; } 
+.card:nth-child(3) { border-top: 5px solid #55efc4; } 
+.card:nth-child(4) { border-top: 5px solid #ffeaa7; } 
+.card:nth-child(5) { border-top: 5px solid #a29bfe; } 
+.card:nth-child(6) { border-top: 5px solid #fab1a0; }
+/* --- Navigation Bar Icon Colors --- */
+
+/* 1. Tools Icon - Blue */
+.nav-item:nth-child(1) i { 
+    color: #3498db !important; 
+} 
+.nav-item:nth-child(1) span { 
+    color: #3498db; 
+}
+
+/* 2. History Icon - Orange/Gold */
+.nav-item:nth-child(2) i { 
+    color: #f39c12 !important; 
+} 
+.nav-item:nth-child(2) span { 
+    color: #f39c12; 
+}
+/* --- Universal Settings Visibility Fix --- */
+
+/* 1. This handles the text color to be visible on both modes */
+/* --- Settings Page: Global Visibility Fix --- */
+
+/* 1. This part makes the 'Settings' title visible in dark/light modes */
+#settingsSection h2 {
+    color: #2d3436 !important; /* Dark color for title */
+    font-size: 24px;
+    font-weight: bold;
+    margin-bottom: 20px;
+    display: block;
+}
+
+/* 2. This part handles the text color for the settings items */
+#settingsSection .settings-item label, 
+#settingsSection .settings-item span {
+    color: inherit !important;
+}
+
+/* 3. Style for each setting row/box */
+.settings-item {
+    background: rgba(150, 150, 150, 0.1) !important;
+    border: 1px solid rgba(150, 150, 150, 0.2);
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+/* 4. Icon style */
+.settings-item i {
+    font-size: 20px;
+    margin-right: 15px;
+    color: inherit !important;
+}
+
+/* 2. Style for the container boxes */
+.settings-item {
+    background: rgba(150, 150, 150, 0.1) !important;
+    border: 1px solid rgba(150, 150, 150, 0.2);
+    padding: 15px;
+    display: flex;
+    align-items: center;
+    border-radius: 12px;
+    margin-bottom: 10px;
+}
+
+/* 3. Icon settings */
+.settings-item i {
+    font-size: 20px;
+    margin-right: 15px;
+    color: inherit !important;
+}
+
+.settings-item i {
+    color: #ffffff !important;
+    font-size: 20px;
+    margin-right: 15px;
+}
+/* 3. Settings Icon - Green */
+.nav-item:nth-child(3) i { 
+    color: #2ecc71 !important; 
+} 
+.nav-item:nth-child(3) span { 
+    color: #2ecc71; 
+}
+
+/* Icon size and styling */
+.nav-item i {
+    font-size: 22px;
+    margin-bottom: 3px;
+    transition: transform 0.3s ease;
+}
+
+/* Hover effect */
+.nav-item:hover i {
+    transform: scale(1.1);
+}
+        /* Status & Navigation */
+        #status { display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: #333; color: white; padding: 10px 20px; border-radius: 50px; font-weight: bold; z-index: 2000; font-size: 13px; }
+        #stopSpeech { display: none; margin: 10px auto; background: var(--primary-red); color: white; border: none; padding: 10px 20px; border-radius: 50px; cursor: pointer; font-weight: bold; }
+
+        #historySection, #settingsSection { display: none; padding: 20px; max-width: 500px; margin: 0 auto; text-align: left; }
+        .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .history-item { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px; border-bottom: 1px solid #f0f0f0; background: #fff; 
+            border-radius: 12px; margin-bottom: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+        .history-content { display: flex; align-items: center; flex-grow: 1; cursor: pointer; }
+        .user-checkbox { width: 18px; height: 18px; margin-right: 12px; cursor: pointer; }
+        .item-text { display: flex; flex-direction: column; }
+        .task-name { font-weight: bold; font-size: 14px; }
+        .time-stamp { font-size: 11px; color: #888; }
+        .delete-btn { color: #e74c3c; background: none; border: none; font-size: 18px; cursor: pointer; padding: 5px; }
+        .save-btn { background: #00b894; color: white; border: none; padding: 8px 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 12px; }
+
+        #pdfViewerContainer { display:none; margin: 15px auto; background: #fff; padding: 15px; border-radius: 20px; border: 1px solid #eee; max-width: 600px; width: 90%; }
+        iframe { width: 100%; height: 400px; border-radius: 12px; border: 1px solid #ddd; margin-bottom: 10px; }
+        .btn-group { display: flex; justify-content: center; gap: 8px; }
+        .btn-download { background:#00b894; color:white; text-decoration:none; padding:10px 20px; border-radius:10px; font-weight:bold; font-size:13px; }
+        .btn-close { background:var(--primary-red); color:white; border:none; padding:10px 20px; border-radius:10px; cursor:pointer; font-weight:bold; font-size:13px; }
+/* --- UPDATED NAV BAR --- */
+.nav-bar { 
+    position: fixed; 
+    bottom: 0; 
+    left: 0; 
+    width: 100%; 
+    background: #ffffff; 
+    display: flex; 
+    justify-content: center; /* Centers the icons */
+    gap: 35px; /* Spacing between icons */
+    padding: 12px 0; 
+    box-shadow: 0 -5px 15px rgba(0,0,0,0.08); 
+    z-index: 1000; 
+    border-top: 1px solid #eee;
+}
+/* --- ULTIMATE DARK MODE FIX --- */
+
+/* 1. Global Dark Background */
+body.dark-mode {
+    background-color: #121212 !important;
+}
+
+/* 2. Force White Text on Everything */
+body.dark-mode, 
+body.dark-mode * {
+    color: #ffffff !important;
+}
+
+/* 3. Fix for Privacy Policy, About, and Modals */
+body.dark-mode .modal-content,
+body.dark-mode .about-container,
+body.dark-mode .privacy-container,
+body.dark-mode #aboutSection,
+body.dark-mode #privacySection,
+body.dark-mode .policy-text {
+    background-color: #121212 !important;
+    color: #ffffff !important;
+}
+
+/* 4. Fix for Cards/Boxes on Home Screen */
+body.dark-mode .card, 
+body.dark-mode .grid-card {
+    background-color: #1e1e1e !important;
+    border: 1px solid #333 !important;
+}
+
+/* 5. Fix for Bottom Navigation Bar */
+body.dark-mode .nav-bar {
+    background-color: #1e1e1e !important;
+    border-top: 1px solid #333 !important;
+}
+
+/* 6. Button Fix */
+body.dark-mode .i-understand-btn,
+body.dark-mode button {
+    background-color: #e74c3c !important;
+    color: #ffffff !important;
+}
+/* Fix for Headings and Taglines */
+body.dark-mode h1, 
+body.dark-mode .tagline,
+body.dark-mode #historySection h2 {
+    color: #ffffff !important;
+}
+
+/* Fix for History Items */
+body.dark-mode .history-item {
+    background-color: #252525 !important;
+    color: #ffffff !important;
+    border-bottom: 1px solid #333 !important;
+}
+.nav-item { 
+    cursor: pointer; 
+    font-weight: 600; 
+    font-size: 12px; 
+    color: #888; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    width: 65px; /* Fixed width to keep them close */
+}
+input[type="file"] { 
+    display: none; 
+}
+/* Dark Mode styles */
+body.dark-mode {
+    background-color: #121212;
+    color: #ffffff;
+}
+
+.dark-mode .nav-bar {
+    background: #1e1e1e;
+    border-top: 1px solid #333;
+}
+
+.dark-mode .card {
+    background: #1e1e1e;
+    border: 1px solid #333;
+    color: #ffffff;
+}
+
+.dark-mode .nav-item {
+    color: #bbb;
+}
+    </style>
+</head>
+<body>
+
+    <div id="splash">
+        <div class="splash-logo">🏠</div>
+        <div class="splash-title">PDF HOUSE</div>
+        <div class="splash-footer">PREMIUM PDF TOOLBOX</div>
+    </div>
+
+    <div id="status">Processing...</div>
+
+    <div id="toolsSection">
+        <header>
+            <div class="logo-container">🏠</div> 
+            <h1>PDF House</h1>
+            <p class="tagline">Premium PDF Tool Box</p>
+        </header>
+
+        <button id="stopSpeech" onclick="stopAudio()">⏹️ Stop Speaking</button>
+
+        <div class="grid">
+          <div class="card" onclick="window.open('https://instajet.online/pdf/index.html', '_system')"><span class="icon">🖼️</span><span class="name">Image to PDF</span></div>
+            <div class="card" onclick="openTool('mergeInput')"><span class="icon">🖇️</span><span class="name">Merge PDF</span></div>
+            <div class="card" onclick="openTool('readInput')"><span class="icon">📖</span><span class="name">Read PDF</span></div>
+            <div class="card" onclick="openTool('pdfToImgInput')"><span class="icon">📸</span><span class="name">PDF to Image</span></div>
+            <div class="card" onclick="openTool('pdfToTextInput')"><span class="icon">📝</span><span class="name">PDF to Text</span></div>
+            <div class="card" onclick="openTool('listenInput')"><span class="icon">🗣️</span><span class="name">Listen PDF</span></div>
+        </div>
+
+        <div id="pdfViewerContainer">
+            <iframe id="pdfViewer"></iframe>
+            <div class="btn-group">
+                <a id="downloadLink" href="#" download class="btn-download">⬇️ Download</a>
+                <button onclick="closeViewer()" class="btn-close">❌ Close</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="historySection">
+        <div class="history-header">
+            <h2 style="margin:0; font-size: 20px;">History</h2>
+            <button onclick="downloadHistory()" class="save-btn">💾 Save Log</button>
+        </div>
+        <div id="historyList"></div>
+        <button onclick="clearHistory()" style="width:100%; margin-top:20px; padding:12px; border:none; background:#eee; border-radius:10px; font-weight:bold; cursor:pointer;">Clear All History</button>
+    </div>
+<div id="settingsSection" style="padding: 15px;">
+    <h2 style="margin: 0 0 20px 5px; font-size: 22px; text-align: left; font-weight: 800;">Settings</h2>
+    
+    <div class="settings-row" onclick="toggleDarkMode()">
+        <div class="settings-left">
+            <span class="settings-icon">🌙</span>
+            <span class="settings-label">Dark Mode</span>
+        </div>
+        <div id="darkToggle" class="toggle-bg">
+            <div id="toggleCircle" class="toggle-circle"></div>
+        </div>
+    </div>
+
+    <div class="settings-row" onclick="shareApp()">
+        <div class="settings-left">
+            <span class="settings-icon">📤</span>
+            <span class="settings-label">Share App</span>
+        </div>
+        <span class="arrow">❯</span>
+    </div>
+
+    <div class="settings-row" onclick="window.open('https://play.google.com/store/apps/details?id=YOUR_APP_ID')">
+        <div class="settings-left">
+            <span class="settings-icon">⭐</span>
+            <span class="settings-label">Rate App</span>
+        </div>
+        <span class="arrow">❯</span>
+    </div>
+
+    <div class="settings-row" onclick="window.location.href='mailto:support@pdfhouse.com'">
+        <div class="settings-left">
+            <span class="settings-icon">📧</span>
+            <span class="settings-label">Contact Support</span>
+        </div>
+        <span class="arrow">❯</span>
+    </div>
+
+    <div class="settings-row" onclick="showPrivacyPolicy()">
+    <div class="settings-left">
+        <span class="settings-icon">🛡️</span>
+        <span class="settings-label">Privacy Policy</span>
+    </div>
+    <span class="arrow">❯</span>
+</div>
+
+    <div class="settings-row" onclick="showAboutApp()" style="border-bottom: none;">
+        <div class="settings-left">
+            <span class="settings-icon">ℹ️</span>
+            <div style="display: flex; flex-direction: column; text-align: left;">
+                <span class="settings-label">About App</span>
+                
+            </div>
+        </div>
+        <span class="arrow">❯</span>
+    </div>
+    
+</div>
+
+<style>
+    /* Styling for a Professional Settings UI */
+    .settings-row {
+        background: var(--card-bg);
+        padding: 12px 15px;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-radius: 12px;
+        border: 1px solid #eee;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+.dark-mode h1, .dark-mode h2, .dark-mode h3, 
+.dark-mode p, .dark-mode span, .dark-mode b,
+.dark-mode .settings-header h2,
+.dark-mode #settingsSection h2 {
+    color: #ffffff !important;
+}
+
+.dark-mode .copy-btn, .dark-mode .close-btn {
+    color: #ffffff !important;
+}
+    .settings-row:active {
+        transform: scale(0.98);
+    }
+
+    .settings-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .settings-icon {
+        font-size: 18px;
+    }
+
+    .settings-label {
+        font-weight: 600;
+        font-size: 14px;
+        color: var(--text-dark);
+    }
+
+    .arrow {
+        color: #ccc;
+        font-size: 12px;
+    }
+
+    /* Modern Toggle Switch Styling */
+    .toggle-bg {
+        width: 36px;
+        height: 20px;
+        background: #ccc;
+        border-radius: 20px;
+        position: relative;
+        transition: 0.3s;
+    }
+
+    .toggle-circle {
+        width: 14px;
+        height: 14px;
+        background: white;
+        border-radius: 50%;
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        transition: 0.3s;
+    }
+
+    /* Dark Mode Active States */
+    body.dark-mode .toggle-bg { background: #e74c3c; }
+    body.dark-mode .toggle-circle { transform: translateX(16px); }
+    body.dark-mode .settings-row { background: #1e1e1e; border-color: #333; }
+    body.dark-mode .settings-label { color: #fff; }
+</style>
+
+<script>
+    // Simple Web Share API Integration
+    function shareApp() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'PDF House',
+                text: 'Download the best PDF tools for mobile!',
+                url: window.location.href
+            }).catch(console.error);
+        } else {
+            Swal.fire('Share', 'Link copied to clipboard!', 'info');
+        }
+    }
+</script>
+   
+
+    <input type="file" id="imageInput" multiple accept="image/*" onchange="processImageToPdf(this)">
+   <input type="file" id="mergeInput" multiple="multiple" accept="application/pdf" onchange="processMergePdf(this)">
+    <input type="file" id="pdfToTextInput" accept=".pdf" onchange="processPdfToText(this)">
+    <input type="file" id="readInput" accept=".pdf" onchange="processReadPdf(this)">
+    <input type="file" id="pdfToImgInput" accept=".pdf" onchange="processPdfToImage(this)">
+    <input type="file" id="listenInput" accept=".pdf" onchange="processListenPdf(this)">
+
+    <div class="nav-bar">
+        <div class="nav-item active" id="btnTools" onclick="showTab('tools')">
+            <span class="nav-icon">🛠️</span><span>Tools</span>
+        </div>
+        <div class="nav-item" id="btnHistory" onclick="showTab('history')">
+            <span class="nav-icon">📜</span><span>History</span>
+        </div>
+        <div class="nav-item" id="btnSettings" onclick="showTab('settings')">
+            <span class="nav-icon">⚙️</span><span>Settings</span>
+        </div>
+    </div>
+
+    <script>
+        const pdfJS = window['pdfjs-dist/build/pdf'];
+        pdfJS.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.4.120/pdf.worker.min.js';
+
+        window.onload = () => {
+            displayHistory();
+            setTimeout(() => {
+                const s = document.getElementById('splash');
+                if(s) {
+                    s.style.opacity = '0';
+                    setTimeout(() => s.style.display = 'none', 800);
+                }
+            }, 2500);
+        };
+
+        function openTool(id) { document.getElementById(id).click(); }
+        function showStatus(msg) { const s = document.getElementById('status'); s.innerText = msg; s.style.display = 'block'; }
+        function hideStatus() { document.getElementById('status').style.display = 'none'; }
+        function closeViewer() { document.getElementById('pdfViewerContainer').style.display = 'none'; document.getElementById('pdfViewer').src = ""; }
+
+        function showTab(tab) {
+            document.getElementById('toolsSection').style.display = (tab === 'tools' ? 'block' : 'none');
+            document.getElementById('historySection').style.display = (tab === 'history' ? 'block' : 'none');
+            document.getElementById('settingsSection').style.display = (tab === 'settings' ? 'block' : 'none');
+            
+            document.getElementById('btnTools').classList.toggle('active', tab === 'tools');
+            document.getElementById('btnHistory').classList.toggle('active', tab === 'history');
+            document.getElementById('btnSettings').classList.toggle('active', tab === 'settings');
+            
+            if(tab === 'history') displayHistory();
+        }
+        // Function to toggle Dark Mode
+function toggleDarkMode() {
+    const body = document.body;
+    body.classList.toggle('dark-mode');
+    
+    // Save preference to localStorage
+    const isDark = body.classList.contains('dark-mode');
+    localStorage.setItem('darkMode', isDark);
+}
+
+// Load Dark Mode preference on page load
+window.addEventListener('load', () => {
+    if (localStorage.getItem('darkMode') === 'true') {
+        document.body.classList.add('dark-mode');
+    }
+});
+function showPrivacyPolicy() {
+    const isDark = document.body.classList.contains('dark-mode');
+
+    Swal.fire({
+        title: '<strong>Privacy Policy</strong>',
+        icon: 'info',
+        background: isDark ? '#1e1e1e' : '#ffffff',
+        color: isDark ? '#ffffff' : '#545454',
+        width: '280px',
+        padding: '1em',
+        html: `
+            <div style="font-size: 13px; line-height: 1.5; text-align: left; max-height: 140px; overflow-y: auto; padding-right: 10px;">
+                <p>Welcome to PDF House. We are committed to protecting your personal information and your right to privacy.</p>
+                
+                <p><strong>1. Data Collection & Safety:</strong><br>
+                We do not collect, store, or share any of your personal files. All PDF processing is performed offline on your device.</p>
+                
+                <p><strong>2. Device Permissions:</strong><br>
+                The app requires access to your device’s storage to read the files you select and to save the processed PDFs.</p>
+                
+                <p><strong>3. Analytics & Cookies:</strong><br>
+                We may use basic analytics to improve performance. This does not include any identifiable personal data.</p>
+                
+                <p><strong>4. Third-Party Links:</strong><br>
+                Our app may contain links to other sites. We are not responsible for the privacy practices of those external sites.</p>
+                
+                <p><strong>5. Security of Data:</strong><br>
+                We use industry-standard methods to ensure the app's integrity and keep your local processing secure.</p>
+                
+                <p><strong>6. Contact Us:</strong><br>
+                For questions, contact us at:<br>
+                <strong>joyeabudhabi@gmail.com</strong></p>
+                
+                <hr style="border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+                <p style="font-size: 11px; color: #888;">Last updated: May 2026. By using PDF House, you agree to these terms.</p>
+            </div>
+        `,
+        confirmButtonText: 'I Accept',
+        confirmButtonColor: '#3498db'
+    });
+}
+function showAboutApp() {
+    const isDark = document.body.classList.contains('dark-mode');
+
+    Swal.fire({
+        title: '<strong>PDF House</strong>',
+        icon: 'info',
+        background: isDark ? '#1e1e1e' : '#ffffff',
+        color: isDark ? '#ffffff' : '#545454',
+        width: '300px',
+        padding: '1em',
+        html: `
+            <div style="text-align: center; font-size: 13px; line-height: 1.4;">
+                <p>Fast and secure PDF utility tool designed to work offline.</p>
+                <div style="font-size: 12px; line-height: 1.5; text-align: left; max-height: 140px; overflow-y: auto; padding-right: 10px; margin-top: 15px; background: ${isDark ? '#2d2d2d' : '#f9f9f9'}; padding: 10px; border-radius: 8px;">
+                    <p style="margin: 3px 0;"><strong>Developer:</strong> Joy</p>
+                    <p style="margin: 3px 0;"><strong>Version:</strong> 1.0.2</p>
+                    <p style="margin: 3px 0;"><strong>Build Date:</strong> May 2026</p>
+                    <p style="margin: 3px 0;"><strong>Contact:</strong> joyeabudhabi@gmail.com</p>
+                </div>
+                <p style="margin-top: 10px; color: #888; font-size: 11px;">Thank you for choosing PDF House! ❤️</p>
+            </div>
+        `,
+        confirmButtonText: 'Great!',
+        confirmButtonColor: '#3498db'
+    });
+}
+        // --- History Logic ---
+        function addToHistory(taskName, toolId) {
+            const localTime = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+            let history = JSON.parse(localStorage.getItem('pdfHistory')) || [];
+            history.unshift({ task: taskName, time: localTime, toolId: toolId, checked: false });
+            localStorage.setItem('pdfHistory', JSON.stringify(history.slice(0, 100)));
+        }
+
+        function displayHistory() {
+            const list = document.getElementById('historyList');
+            let history = JSON.parse(localStorage.getItem('pdfHistory')) || [];
+            if (history.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:#888; margin-top:50px;">No records found.</p>';
+                return;
+            }
+            list.innerHTML = history.map((item, index) => `
+                <div class="history-item">
+                    <div class="history-content">
+                        <input type="checkbox" class="user-checkbox" ${item.checked ? 'checked' : ''} onclick="toggleCheck(${index}, event)">
+                        <div class="item-text" onclick="openTool('${item.toolId}')">
+                            <span class="task-name">${item.task}</span>
+                            <span class="time-stamp">${item.time} - Tap to open tool</span>
+                        </div>
+                    </div>
+                    <button class="delete-btn" onclick="deleteItem(${index})">❌</button>
+                </div>
+            `).join('');
+        }
+
+        function toggleCheck(index, event) {
+            event.stopPropagation();
+            let history = JSON.parse(localStorage.getItem('pdfHistory')) || [];
+            history[index].checked = !history[index].checked;
+            localStorage.setItem('pdfHistory', JSON.stringify(history));
+        }
+
+        function deleteItem(index) {
+            let history = JSON.parse(localStorage.getItem('pdfHistory')) || [];
+            history.splice(index, 1);
+            localStorage.setItem('pdfHistory', JSON.stringify(history));
+            displayHistory();
+        }
+
+        function downloadHistory() {
+            let history = JSON.parse(localStorage.getItem('pdfHistory')) || [];
+            if(history.length === 0) return Swal.fire('Error', 'Empty History', 'error');
+            let text = "PDF HOUSE ACTIVITY LOG\n=====================\n";
+            history.forEach(i => text += `[${i.time}] ${i.task}\n`);
+            const blob = new Blob([text], {type: 'text/plain'});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = "History_Log.txt";
+            link.click();
+        }
+
+        function clearHistory() {
+            Swal.fire({ title: 'Clear all records?', icon: 'warning', showCancelButton: true }).then(r => {
+                if(r.isConfirmed) { localStorage.removeItem('pdfHistory'); displayHistory(); }
+            });
+        }
+
+        // --- All Processing Functions (Restored) ---
+     async function processImageToPdf(input) {
+    if (input.files.length === 0) return;
+
+    // Show a loading status to the user
+    showStatus("Converting Images to PDF...");
+    
+    try {
+        const { PDFDocument } = PDFLib;
+        const pdfDoc = await PDFDocument.create();
+
+        // Loop through each selected image file
+        for (const file of input.files) {
+            const bytes = await file.arrayBuffer();
+            let image;
+            
+            // Embed the image based on its type (JPG or PNG)
+            if (file.type === "image/jpeg" || file.type === "image/jpg") {
+                image = await pdfDoc.embedJpg(bytes);
+            } else if (file.type === "image/png") {
+                image = await pdfDoc.embedPng(bytes);
+            } else {
+                continue; // Skip files that are not images
+            }
+
+            // Add a new page with the same dimensions as the image
+            const page = pdfDoc.addPage([image.width, image.height]);
+            page.drawImage(image, { 
+                x: 0, 
+                y: 0, 
+                width: image.width, 
+                height: image.height 
+            });
+        }
+
+        // Save the PDF and trigger the download
+        const pdfBytes = await pdfDoc.save();
+        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = "Converted_Images.pdf";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        // Success notification
+        if (typeof addToHistory === "function") addToHistory("Image to PDF", "Success");
+        Swal.fire('Success', 'PDF Created successfully!', 'success');
+        
+    } catch (error) {
+        console.error("Image to PDF Error:", error);
+        Swal.fire('Error', 'Failed to convert images to PDF', 'error');
+    }
+    
+    hideStatus();
+    input.value = ''; // Reset the input for next use
+}
+
+  async function processMergePdf(input) {
+    if (input.files.length < 2) { 
+        Swal.fire('Notice', 'Select at least 2 files', 'warning'); 
+        return; 
+    }
+    showStatus("Merging PDFs...");
+    try {
+        const { PDFDocument } = PDFLib;
+        const mergedPdf = await PDFDocument.create();
+        for (const file of input.files) {
+            const bytes = await file.arrayBuffer();
+            const pdf = await PDFDocument.load(bytes);
+            const pages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+            pages.forEach(p => mergedPdf.addPage(p));
+        }
+        const bytes = await mergedPdf.save();
+        const blob = new Blob([bytes], {type: 'application/pdf'});
+        const link = document.body.appendChild(document.createElement('a'));
+        link.href = URL.createObjectURL(blob);
+        link.download = "Merged_By_PDFHouse.pdf";
+        link.click();
+        document.body.removeChild(link);
+        if(typeof addToHistory === "function") addToHistory("Merge PDF", "mergeInput");
+        Swal.fire('Success', 'PDF Merged successfully!', 'success');
+    } catch (e) { 
+        Swal.fire('Error', 'Merge failed', 'error'); 
+    }
+
+            hideStatus(); input.value = '';
+ async function processPdfToText(input) {
+    const file = input.files[0];
+    if (!file) return;
+
+    // Show loading status
+    Swal.fire({
+        title: 'Extracting Text...',
+        text: 'Please wait a moment',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+    });
+
+    try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+        let fullText = "";
+
+        // Extract text from each page
+        for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            fullText += content.items.map(it => it.str).join(" ") + "\n\n";
+        }
+
+        Swal.close();
+
+        // Display results with Dark Mode fix (Dark background, White text)
+        Swal.fire({
+            title: 'Extracted Text',
+            html: `<textarea id="txtRes" style="width:100%; height:250px; padding:10px; border:1px solid #555; border-radius:5px; background-color: #1a1a1a !important; color: #ffffff !important; font-family: sans-serif; font-size: 14px; display: block;">${fullText}</textarea>`,
+            showCancelButton: true,
+            confirmButtonText: 'Copy Text',
+            cancelButtonText: 'Close',
+            preConfirm: () => {
+                const el = document.getElementById('txtRes');
+                el.select();
+                document.execCommand('copy');
+                Swal.fire('Success', 'Text copied to clipboard!', 'success');
+            }
+        });
+
+        addToHistory("PDF to Text", "pdf-icon");
+    } catch (e) {
+        Swal.fire('Error', 'Failed to extract text from PDF', 'error');
+    } finally {
+        input.value = ''; // Clear the input
+    }
+}       }
+
+
+        function processReadPdf(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const url = URL.createObjectURL(file);
+            document.getElementById('pdfViewer').src = url;
+            document.getElementById('downloadLink').href = url;
+            document.getElementById('pdfViewerContainer').style.display = 'block';
+            addToHistory("Read PDF", "readInput");
+            input.value = '';
+        }
+
+     async function processPdfToImage(input) {
+            const file = input.files[0];
+            if (!file) return;
+            showStatus("Creating Images...");
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfJS.getDocument({data: arrayBuffer}).promise;
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const viewport = page.getViewport({scale: 1.5});
+                    const canvas = document.createElement('canvas');
+                    const ctx = canvas.getContext('2d');
+                    canvas.height = viewport.height; canvas.width = viewport.width;
+                    await page.render({canvasContext: ctx, viewport: viewport}).promise;
+                    const link = document.createElement('a');
+                    link.href = canvas.toDataURL('image/jpeg');
+                    link.download = `Page_${i}.jpg`;
+                    link.click();
+                }
+                addToHistory("PDF to Image", "pdfToImgInput");
+            } catch (e) {
+                Swal.fire('Error', 'Failed to convert PDF to Image', 'error');
+            }
+            hideStatus(); input.value = '';
+        }
+async function processPdfToText(input) {
+    const file = input.files[0];
+    const isDark = document.body.classList.contains('dark-mode');
+    if (!file) return;
+
+    Swal.fire({
+        title: 'Extracting Text...',
+        text: 'Please wait a moment',
+        allowOutsideClick: false,
+        didOpen: () => { Swal.showLoading(); }
+    });
+
+    try {
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfJS.getDocument({data: arrayBuffer}).promise;
+        let fullText = "";
+
+        for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const content = await page.getTextContent();
+            fullText += content.items.map(it => it.str).join(" ") + "\n\n";
+        }
+
+        Swal.close();
+Swal.fire({
+            title: `<span style="color: ${isDark ? '#ffffff' : '#333333'}">Extracted Text</span>`,
+            background: isDark ? '#1e1e1e' : '#ffffff',
+            html: `
+                <div style="text-align: left; padding: 10px; border-radius: 8px;">
+                    <textarea id="txtRes" readonly style="width: 100%; height: 280px; padding: 12px; border: 1px solid #555; border-radius: 4px; font-family: sans-serif; font-size: 14px; 
+                    color: ${isDark ? '#ffffff' : '#333333'} !important; 
+                    background: ${isDark ? '#2d2d2d' : '#f9f9f9'} !important; 
+                    display: block !important; resize: none; line-height: 1.5;">${fullText}</textarea>
+                </div>`,
+            showCancelButton: true,
+            confirmButtonText: 'Copy Text',
+            cancelButtonText: 'Close',
+            confirmButtonColor: '#4CAF50',
+            cancelButtonColor: '#d33',
+            preConfirm: () => {
+                const el = document.getElementById('txtRes');
+                el.select();
+                document.execCommand('copy');
+                return true;
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Copied!',
+                    background: isDark ? '#1e1e1e' : '#ffffff',
+                    color: isDark ? '#ffffff' : '#333333',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            }
+        });
+        if (typeof addToHistory === "function") {
+            addToHistory("PDF to Text", "pdfToTextInput");
+        }
+    } catch (e) {
+        console.error("PDF Error:", e);
+        Swal.fire('Error', 'Failed to extract text from PDF. Please ensure it is a valid file.', 'error');
+    } finally {
+        input.value = ''; 
+    }
+}
+
+
+        async function processListenPdf(input) {
+            const file = input.files[0];
+            if (!file) return;
+            showStatus("Reading Content...");
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const pdf = await pdfJS.getDocument({data: arrayBuffer}).promise;
+                let text = "";
+                for (let i = 1; i <= Math.min(pdf.numPages, 5); i++) {
+                    const page = await pdf.getPage(i);
+                    const content = await page.getTextContent();
+                    text += content.items.map(it => it.str).join(" ");
+                }
+                if (text.trim()) {
+                    window.speechSynthesis.cancel();
+                    const ut = new SpeechSynthesisUtterance(text.substring(0, 3000));
+                    document.getElementById('stopSpeech').style.display = 'block';
+                    ut.onend = () => document.getElementById('stopSpeech').style.display = 'none';
+                    window.speechSynthesis.speak(ut);
+                    addToHistory("Listen PDF", "listenInput");
+                }
+            } catch (e) { }
+            hideStatus(); input.value = '';
+        }
+
+        function stopAudio() { window.speechSynthesis.cancel(); document.getElementById('stopSpeech').style.display = 'none'; }
+    </script>
+</body>
+</html>
